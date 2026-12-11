@@ -1,0 +1,5 @@
+words.py: word operations (inverse, free reduction, cyclic reduction, conjugation)
+presentation.py: Presentation class (object, Tietze moves + simplification, abelianisation)
+complexes.py: SimplicialComplex class, validity checks, spanning tree, pi1 calc
+homology.py: boundary matrices, integer SNF, nth homology group over Z
+knots.py: PD codes, Wirtinger pres, Fox calc
