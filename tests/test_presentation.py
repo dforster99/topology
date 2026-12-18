@@ -14,6 +14,14 @@ def random_word(rng, max_len=12, n_gens=NUMGENS):
 def random_relators(rng, max_len=12, n_gens=NUMGENS):
     return [random_word(rng, max_len, n_gens) for _ in range(rng.randint(1,max_len))]
 
+def random_solvable_relator(rng, g, max_len=8, n_gens=NUMGENS):
+    others = [h for h in range(1, n_gens+1) if h != g]
+    letters = others + [-h for h in others]
+    body = [rng.choice(letters) for _ in range(rng.randint(0,max_len))]
+    pos = rng.randint(0,len(body))
+    sgn = rng.choice([1,-1])
+    return body[:pos]+[sgn*g]+body[pos:]
+
 #----_CANONICAL TESTS-------------------------------------
 def test_canonical_returns_tuple():
     rng = random.Random(0)
@@ -101,10 +109,38 @@ def test_find_elimination_prefers_shortest():
 #------------------------------------------------------------------
 
 #----_SOLVE_FOR TESTS----------------------------------------------
-@pytest.mark.parametrize("rels, gen, expected",[
+@pytest.mark.parametrize("rel, gen, expected",[
     ([1],1,[]),
     ([1,2],1,[-2]),
     ([-1,2],1,[2]),
-    ([1,2,-1],2,[-1,1]),
-    
+    ([1,2,-1],2,[-1,1])
+], ids=[
+    "trivial",
+    "simple",
+    "inverse",
+    "central"
 ])
+def test_solve_for_examples(rel, gen, expected):
+    assert _solve_for(rel, gen) == expected
+
+def test_solve_for_single_instance_eliminated():
+    rng = random.Random(0)
+    for _ in range(NUMTESTS):
+        g = rng.randint(1,NUMGENS)
+        r = random_solvable_relator(rng,g)
+        assert substitute(r, g, _solve_for(r, g)) == []
+
+def test_solve_for_removes_gen():
+    rng = random.Random(0)
+    for _ in range(NUMTESTS):
+        g = rng.randint(1,NUMGENS)
+        r = random_solvable_relator(rng,g)
+        assert all(abs(letter)!=g for letter in _solve_for(r,g))
+
+def test_solve_for_input_not_mutated():
+    rel = [1,2,-1]
+    snapshot = rel.copy()
+    l = _solve_for(rel,2)
+    assert l is not rel
+    assert rel == snapshot
+
