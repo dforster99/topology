@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 from pi1tools.words import *
+import string
+from itertools import groupby
 
 #----HELPER FUNCTIONS--------------------------
 def _canonical(word):
@@ -35,6 +37,17 @@ def _solve_for(relator, g):
     rotated = relator[p:]+relator[:p]
     power, w = rotated[0], rotated[1:]
     return inverse(w) if power>0 else w
+
+def _format_word(word, labels):
+    if not word:
+        return "1"
+    parts = []
+    for letter, run in groupby(word):
+        n = len(list(run))
+        base = labels[abs(letter)]
+        exp = n if letter > 0 else -n
+        parts.append(base if exp == 1 else f"{base}^{exp}")
+    return " ".join(parts)
 #--------------------------------------------------
 
 @dataclass
@@ -43,8 +56,17 @@ class Presentation:
     relators: list[list[int]]
     names: dict[int, str] = field(default_factory = dict)
 
+    def _labels(self):
+        labels = {}
+        for pos, g in enumerate(sorted(self.generators)):
+            labels[g] = string.ascii_lowercase[pos] if pos < 26 else f"x{pos+1}"
+        return labels
+
     def __str__(self):
-        return "< {gens} | {relators}>".format(gens = ', '.join(self.generators), relators = ', '.join(self.relators))
+        labels = self._labels()
+        gens = ", ".join(labels[g] for g in sorted(self.generators))
+        rels = ", ".join(_format_word(r, labels) for r in self.relators)
+        return f"< {gens} | {rels} >"
 
     def simplify(self):
         # Clean relators
@@ -62,3 +84,11 @@ class Presentation:
             gens.remove(g)
             names.pop(g, None)
         return Presentation(gens,rels,names)
+
+    def exponent_matrix(self):
+        index = {g: j for j, g in enumerate(self.generators)}
+        matrix = [[0]*len(self.generators) for _ in self.relators]
+        for i,r in enumerate(self.relators):
+            for letter in r:
+                matrix[i][index[abs(letter)]] +=1 if letter > 0 else -1
+        return matrix

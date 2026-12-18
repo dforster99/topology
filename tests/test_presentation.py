@@ -1,6 +1,6 @@
 import pytest
 import random
-from pi1tools.presentation import _canonical, _clean, _solve_for, _find_elimination
+from pi1tools.presentation import _canonical, _clean, _solve_for, _find_elimination, Presentation
 from pi1tools.words import *
 
 NUMTESTS = 500
@@ -143,4 +143,33 @@ def test_solve_for_input_not_mutated():
     l = _solve_for(rel,2)
     assert l is not rel
     assert rel == snapshot
+#----------------------------------------------------------------------
 
+#----SIMPLIFY TESTS----------------------------------------------------
+@pytest.mark.parametrize("generators, relators, e_gens, e_rels, e_lenrel",[
+    ([1,2],[],2,0,0),
+    ([1],[],1,0,0),
+    ([1,2],[[2]],1,0,0),
+    ([1,2],[[1,-2]],1,0,0),
+    ([1,2,3],[[1,-2],[2,-3]],1,0,0),
+    ([1,2],[[1],[1]],1,0,0),
+    ([1],[[1,1]],1,1,2),
+    ([1,2],[[1,2,-1,-2]],2,1,4),
+    ([1,2],[[1,2],[2,2]],1,1,2)
+], ids=[
+    "F2",
+    "F1",
+    "one generator eliminated",
+    "one generator solved",
+    "two generators solved",
+    "duplicates removed",
+    "Z/2Z basic",
+    "torus",
+    "Z/2Z"
+])
+def test_simplify_examples(generators, relators, e_gens, e_rels, e_lenrel):
+    group = Presentation(generators, relators)
+    simplified = Presentation.simplify(group)
+    assert len(simplified.generators) == e_gens
+    assert len(simplified.relators) == e_rels
+    assert e_lenrel == len(simplified.relators[0])
