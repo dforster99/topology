@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pi1tools.words import *
 
 #----HELPER FUNCTIONS--------------------------
@@ -7,7 +7,7 @@ def _canonical(word):
     for w in (word, inverse(word)):
         for i in range(len(w)):
             candidates.append(tuple(w[i:]+w[:i]))
-    return min(candidates)
+    return min(candidates,default=())
 
 def _clean(relators):
     seen, out = set(), []
@@ -41,13 +41,7 @@ def _solve_for(relator, g):
 class Presentation:
     generators: list[int]
     relators: list[list[int]]
-    names: dict[int, str] = {
-        1: "a",
-        2: "b",
-        3: "c",
-        4: "d",
-        5: "e"
-    }
+    names: dict[int, str] = field(default_factory = dict)
 
     def __str__(self):
         return "< {gens} | {relators}>".format(gens = ', '.join(self.generators), relators = ', '.join(self.relators))

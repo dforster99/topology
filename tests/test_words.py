@@ -3,7 +3,7 @@ import pytest
 from pi1tools.words import *
 
 NUMTESTS = 500
-NUMGENS = 2
+NUMGENS = 3
 
 # ----HELPER FUNCTIONS----
 def random_word(rng, max_len=12, n_gens=NUMGENS):
